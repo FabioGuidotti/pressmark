@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Proof desk · Pressmark</title>
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="artwork.js"></script>
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="filterIcon" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
+    <symbol id="backIcon" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="nextIcon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="downIcon" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="checkIcon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="marksIcon" viewBox="0 0 24 24"><path d="M2 7h5V2m10 0v5h5m0 10h-5v5M7 22v-5H2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="expandIcon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="shrinkIcon" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+    <symbol id="undoIcon" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 1 1 0 12h-4M9 5l-5 5 5 5" transform="translate(0 -2)"/></symbol>
+    <symbol id="restoreIcon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7M12 7v5l3 2"/></symbol>
+    <symbol id="keyIcon" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M5 12h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M8 15h8"/></symbol>
+    <symbol id="penIcon" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="listIcon" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></symbol>
+    <symbol id="minusIcon" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plusIcon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="fitIcon" viewBox="0 0 24 24"><path d="M2 7V3h5m10 0h5v4m0 10v4h-5M7 21H2v-4"/><rect x="7" y="6" width="10" height="12" rx=".5"/></symbol>
+    <symbol id="pinIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+    <symbol id="removeIcon" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  </svg>
+  <div id="boot" role="status">
+    <span>Loading proofs…</span> <a href="">Reload</a>
+    <noscript>Enable JavaScript to use the proof desk.</noscript>
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!document.getElementById("boot").hidden) {
+        document.querySelector("#boot span").textContent =
+          "Proofs could not load. Check that the local files are together and try again.";
+      }
+    });
+  </script>
+  <div id="app" hidden>
+    <header>
+      <div class="brand">
+        <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+          <path fill="currentColor" d="M0 30V9L9 3v21zm11 0V9l9-6v21zm11 0V9l9-6v21z"/>
+        </svg>Pressmark
+      </div>
+      <span class="deskName">Proof desk</span>
+      <div class="tools">
+        <span id="saveState" role="status"></span>
+        <button id="undo" title="Undo last edit" aria-label="Undo last edit" disabled><svg><use href="#undoIcon"/></svg><span>Undo</span></button>
+        <button id="restore" title="Restore sample proofs" aria-label="Restore sample proofs"><svg><use href="#restoreIcon"/></svg><span>Restore</span></button>
+        <button id="help" title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><svg><use href="#keyIcon"/></svg></button>
+      </div>
+    </header>
+    <div id="warning" role="alert" hidden><span></span><button id="retry">Retry</button><button id="session">Use this session</button></div>
+    <main>
+      <aside id="queue" aria-label="Proof queue">
+        <div class="queueHead">
+          <h2>Proof queue <span id="count" aria-live="polite"></span></h2>
+          <button id="closeQueue" aria-label="Close queue"><svg><use href="#closeIcon"/></svg></button>
+          <div class="filters">
+            <label class="search"><svg><use href="#searchIcon"/></svg>
+              <input type="search" placeholder="Search proofs" id="query" aria-label="Search proofs" autocomplete="off"><kbd>/</kbd>
+            </label>
+            <label class="filter" title="Filter by status"><svg><use href="#filterIcon"/></svg>
+              <select id="status" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option>In review</option>
+                <option>Changes requested</option>
+                <option>Approved</option>
+              </select>
+            </label>
+          </div>
+          <button id="clear" hidden><span></span><svg><use href="#closeIcon"/></svg></button>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <section id="canvas" aria-label="Proof viewer">
+        <div class="viewerBar">
+          <button id="openQueue" aria-label="Open proof queue" aria-haspopup="dialog"><svg><use href="#listIcon"/></svg>Proofs</button>
+          <nav aria-label="Browse proofs">
+            <button id="prev" aria-label="Previous proof" title="Previous proof"><svg><use href="#backIcon"/></svg></button>
+            <span id="position"></span>
+            <button id="next" aria-label="Next proof" title="Next proof"><svg><use href="#nextIcon"/></svg></button>
+          </nav>
+          <button id="marks" aria-pressed="true" title="Toggle printer’s marks" aria-label="Printer’s marks"><svg><use href="#marksIcon"/></svg><span>Marks</span></button>
+          <button id="expand" aria-label="Expand preview" title="Expand preview"><svg><use href="#expandIcon"/></svg></button>
+        </div>
+        <div id="viewport" role="region" tabindex="0" aria-label="Proof preview. Scroll to pan when zoomed.">
+          <div id="sheet"></div>
+        </div>
+        <div id="zoom" aria-label="Zoom controls" role="group">
+          <button id="out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minusIcon"/></svg></button>
+          <output id="scale" aria-label="Scale relative to fit"></output>
+          <button id="in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plusIcon"/></svg></button>
+          <button id="fit" title="Fit to view" aria-label="Fit to view"><svg><use href="#fitIcon"/></svg></button>
+        </div>
+        <div id="placing" hidden>
+          <span id="guide">Tap the proof or use arrows and Enter</span>
+          <button id="cancelPin">Cancel</button>
+        </div>
+        <div id="empty" hidden><h2>No matching proofs</h2><button class="primary" id="resetFilters">Clear filters</button></div>
+      </section>
+      <section id="inspector" aria-label="Review proof">
+        <div id="reviewBody">
+          <div class="eyebrow"><span id="code"></span><span id="badge" class="status"></span></div>
+          <h1 id="title"></h1>
+          <div id="subtitle"></div>
+          <details open>
+            <summary>Print details <svg><use href="#downIcon"/></svg></summary>
+            <dl>
+              <dt>Trim size</dt><dd id="size"></dd>
+              <dt>Paper</dt><dd id="stock"></dd>
+              <dt>Weight</dt><dd id="weight"></dd>
+              <dt>Inks</dt><dd id="inks"></dd>
+              <dt>Print run</dt><dd id="run"></dd>
+            </dl>
+          </details>
+          <section id="notes">
+            <h3>Corrections <span id="noteCount"></span></h3>
+            <ol id="entries"></ol>
+            <div id="removed" hidden>Note removed <button id="undoRemoval" type="button">Undo removal</button></div>
+            <form id="noteForm">
+              <textarea id="note" rows="3" placeholder="Describe a correction…" aria-label="Correction note" aria-describedby="privacy" maxlength="600"></textarea>
+              <div class="noteTools">
+                <button id="pin" type="button"><svg><use href="#pinIcon"/></svg><span>Pin on proof</span></button>
+                <button id="add" class="outline" disabled><svg><use href="#plusIcon"/></svg>Add note</button>
+              </div>
+              <p id="privacy">Local files may share browser storage. Keep sensitive information out of notes.</p>
+            </form>
+          </section>
+        </div>
+        <div class="actions">
+          <button id="changes" class="outline"><svg><use href="#penIcon"/></svg>Request changes</button>
+          <button id="approve" class="primary"><svg><use href="#checkIcon"/></svg>Approve proof</button>
+          <button id="reopen" class="outline"><svg><use href="#undoIcon"/></svg>Reopen for review</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="mobileQueue" aria-label="Choose proof"></dialog>
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <p id="explain"></p>
+      <div class="buttons"><button autofocus class="outline" value="cancel">Cancel</button><button class="primary" id="accept" value="yes"></button></div>
+    </form>
+  </dialog>
+  <dialog id="shortcuts" aria-label="Keyboard shortcuts">
+    <form method="dialog"><button aria-label="Close shortcuts"><svg><use href="#closeIcon"/></svg></button></form>
+    <h2>Keyboard shortcuts</h2>
+    <dl>
+      <dt>Find a proof</dt><dd>/</dd>
+      <dt>Previous or next proof</dt><dd>← &nbsp; →</dd>
+      <dt>Zoom out or in</dt><dd>− &nbsp; +</dd>
+      <dt>Fit to view</dt><dd>0</dd>
+      <dt>Toggle marks</dt><dd>M</dd>
+      <dt>Expand or return</dt><dd>F</dd>
+      <dt>Write a correction</dt><dd>N</dd>
+      <dt>Add note</dt><dd>Ctrl / ⌘ + Enter</dd>
+      <dt>Undo last edit</dt><dd>Ctrl / ⌘ + Z</dd>
+      <dt>Show shortcuts</dt><dd>?</dd>
+      <dt>Close or exit</dt><dd>Esc</dd>
+    </dl>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <div id="announcement" role="status"></div>
+</body>
+</html>
